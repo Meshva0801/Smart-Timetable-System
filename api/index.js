@@ -2,7 +2,11 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
-require('dotenv').config({ path: require('path').resolve(__dirname, '../backend/.env') });
+try {
+  require('dotenv').config({ path: require('path').resolve(__dirname, '../backend/.env') });
+} catch (e) {
+  // In Vercel, env vars are injected directly
+}
 
 const app = express();
 
