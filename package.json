@@ -1,0 +1,17 @@
+{
+  "name": "smart-timetable-system",
+  "version": "1.0.0",
+  "description": "Smart Timetable Allotment System with Biometric Authentication",
+  "scripts": {
+    "start": "node backend/server.js",
+    "backend": "cd backend && node server.js",
+    "frontend": "cd frontend && npm run dev",
+    "server": "npm run backend",
+    "client": "npm run frontend",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
