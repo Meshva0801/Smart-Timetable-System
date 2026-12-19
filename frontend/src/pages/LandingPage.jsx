@@ -31,11 +31,12 @@ const LandingPage = () => {
   ];
 
   return (
-    <div className="auth-bg flex flex-col items-center justify-center px-4 py-12">
+    <div className="auth-bg min-h-screen flex flex-col items-center px-4 py-6">
       {/* Floating orbs */}
       <div className="fixed top-20 left-20 w-72 h-72 bg-primary-600/10 rounded-full blur-3xl animate-float pointer-events-none" />
       <div className="fixed bottom-20 right-20 w-96 h-96 bg-accent-600/8 rounded-full blur-3xl animate-float pointer-events-none" style={{ animationDelay: '1s' }} />
 
+      <div className="flex-grow flex flex-col items-center justify-center w-full py-12">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -30 }}
@@ -67,7 +68,7 @@ const LandingPage = () => {
           >
             <Link
               to={portal.link}
-              className="block glass-card p-8 text-center group hover:scale-[1.03] transition-all duration-300"
+              className="flex flex-col h-full items-center glass-card p-8 text-center group hover:scale-[1.03] transition-all duration-300"
               style={{ '--hover-shadow': portal.shadowColor }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.boxShadow = `0 8px 40px ${portal.shadowColor}`;
@@ -81,12 +82,13 @@ const LandingPage = () => {
               </div>
               <h2 className="text-xl font-bold text-white mb-2">{portal.title}</h2>
               <p className="text-dark-400 text-sm leading-relaxed">{portal.description}</p>
-              <div className={`mt-5 inline-flex items-center gap-2 text-sm font-semibold bg-gradient-to-r ${portal.gradient} bg-clip-text text-transparent`}>
+              <div className={`mt-auto pt-5 inline-flex items-center gap-2 text-sm font-semibold bg-gradient-to-r ${portal.gradient} bg-clip-text text-transparent`}>
                 Login →
               </div>
             </Link>
           </motion.div>
         ))}
+      </div>
       </div>
 
       {/* Footer */}
@@ -94,7 +96,7 @@ const LandingPage = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1 }}
-        className="mt-12 text-dark-600 text-xs"
+        className="mt-auto text-dark-600 text-xs pb-4 text-center"
       >
         © 2024 Smart Timetable Allotment System • Biometric Secured
       </motion.p>

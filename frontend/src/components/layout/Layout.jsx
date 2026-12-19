@@ -40,9 +40,10 @@ const Layout = () => {
   return (
     <div className="flex min-h-screen bg-dark-950">
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
-      <div 
+      <div
         className="flex-1 transition-all duration-300 min-w-0 overflow-x-hidden"
-        style={{ 
+        style={{
+          padding: "24px",
           marginLeft: collapsed ? '80px' : '256px',
           width: collapsed ? 'calc(100% - 80px)' : 'calc(100% - 256px)'
         }}
@@ -55,7 +56,7 @@ const Layout = () => {
 
       {user?.mustChangePassword && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-950/90 backdrop-blur-md p-4">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-md bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-2xl"
@@ -107,8 +108,8 @@ const Layout = () => {
                 />
               </div>
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className="btn-primary w-full justify-center py-3 mt-6"
                 disabled={loading}
               >

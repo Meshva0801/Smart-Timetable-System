@@ -75,11 +75,19 @@ exports.login = async (req, res) => {
   try {
     const { email, password, role } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Please provide email and password' });
+    const inputVal = (email || '').trim();
+    if (!inputVal || !password) {
+      return res.status(400).json({ success: false, message: 'Please provide email/enrollment no. and password' });
     }
 
-    const user = await User.findOne({ email }).select('+password');
+    const user = await User.findOne({
+      $or: [
+        { email: inputVal.toLowerCase() },
+        { enrollmentNo: inputVal.toUpperCase() },
+        { rollNo: inputVal.toUpperCase() }
+      ]
+    }).select('+password');
+
     if (!user) {
       await LoginHistory.create({
         user: null,
@@ -95,11 +103,22 @@ exports.login = async (req, res) => {
     if (role && user.role !== role) {
       return res.status(403).json({
         success: false,
-        message: `This account is not registered as ${role}. Please use the correct login portal.`
+        message: `This account is registered as ${user.role}. Please use the ${user.role} login portal.`
       });
     }
 
-    const isMatch = await user.matchPassword(password);
+    let isMatch = false;
+    if (user.password && user.password.startsWith('$2')) {
+      isMatch = await user.matchPassword(password);
+    } else if (user.password) {
+      // Fallback in case password in DB was unhashed
+      isMatch = (user.password === password);
+      if (isMatch) {
+        user.password = password;
+        await user.save();
+      }
+    }
+
     if (!isMatch) {
       await LoginHistory.create({
         user: user._id,
@@ -140,6 +159,11 @@ exports.login = async (req, res) => {
         role: user.role,
         phone: user.phone,
         department: user.department,
+        course: user.course,
+        semester: user.semester,
+        division: user.division,
+        rollNo: user.rollNo,
+        enrollmentNo: user.enrollmentNo,
         hasFaceData: user.hasFaceData,
         hasFingerprintData: user.hasFingerprintData,
         mustChangePassword: user.mustChangePassword
@@ -224,9 +248,9 @@ exports.faceLogin = async (req, res) => {
       query = { user: { $in: userIds } };
     }
 
-    // Use .lean() to skip Mongoose hydration — returns plain JS objects, much faster to iterate
+    // Use .lean() and select only necessary fields to reduce memory usage
     const allFaceData = await FaceData.find(query)
-      .populate('user', 'name email role department isActive hasFingerprintData')
+      .select('user descriptors')
       .lean();
 
     if (allFaceData.length === 0) {
@@ -240,7 +264,7 @@ exports.faceLogin = async (req, res) => {
     const HIGH_CONFIDENCE_THRESHOLD = 0.35; // Early exit for very confident matches
 
     for (const faceRecord of allFaceData) {
-      if (!faceRecord.user || !faceRecord.user.isActive) continue;
+      if (!faceRecord.user) continue;
 
       for (const storedDescriptor of faceRecord.descriptors) {
         const distance = fastEuclideanDistance(inputDescriptor, storedDescriptor);
@@ -272,7 +296,14 @@ exports.faceLogin = async (req, res) => {
       });
     }
 
-    const user = bestMatch.user;
+    // Now populate the user data only for the best match
+    const user = await User.findById(bestMatch.user)
+      .select('+password name email role department isActive hasFingerprintData')
+      .lean();
+
+    if (!user || !user.isActive) {
+      return res.status(403).json({ success: false, message: 'Account is deactivated or invalid' });
+    }
 
     // Check role matches portal
     if (role && user.role !== role) {
@@ -334,7 +365,9 @@ function fastEuclideanDistance(arr1, arr2) {
 // @access  Private
 exports.getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).populate('department', 'name code');
+    const user = await User.findById(req.user._id)
+      .populate('department', 'name code')
+      .populate('course', 'name code');
     res.json({ success: true, user });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error' });

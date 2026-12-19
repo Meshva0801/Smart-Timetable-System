@@ -15,7 +15,8 @@ import {
   HiOutlineLogout,
   HiOutlineUserGroup,
   HiOutlineChevronLeft,
-  HiOutlineBell
+  HiOutlineBell,
+  HiOutlineCheckCircle
 } from 'react-icons/hi';
 import { useState } from 'react';
 
@@ -38,6 +39,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     { to: '/admin/classrooms', icon: HiOutlineCube, label: 'Classrooms' },
     { to: '/admin/laboratories', icon: HiOutlineBeaker, label: 'Laboratories' },
     { to: '/admin/timetable', icon: HiOutlineClipboardList, label: 'Timetable' },
+    { to: '/admin/attendance', icon: HiOutlineCheckCircle, label: 'Attendance' },
     { to: '/admin/reports', icon: HiOutlineDocumentReport, label: 'Reports' },
     { to: '/admin/users', icon: HiOutlineUserGroup, label: 'Users' },
     { to: '/admin/settings', icon: HiOutlineCog, label: 'Settings' },
@@ -47,12 +49,14 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     { to: '/faculty/dashboard', icon: HiOutlineBell, label: 'Notifications' },
     { to: '/faculty/timetable', icon: HiOutlineClipboardList, label: 'My Timetable' },
     { to: '/faculty/subjects', icon: HiOutlineBookOpen, label: 'My Subjects' },
+    { to: '/faculty/attendance', icon: HiOutlineCheckCircle, label: 'Attendance' },
     { to: '/faculty/settings', icon: HiOutlineCog, label: 'Profile' },
   ];
 
   const studentLinks = [
     { to: '/student/dashboard', icon: HiOutlineViewGrid, label: 'Dashboard' },
     { to: '/student/timetable', icon: HiOutlineClipboardList, label: 'Timetable' },
+    { to: '/student/attendance', icon: HiOutlineCheckCircle, label: 'My Attendance' },
     { to: '/student/settings', icon: HiOutlineCog, label: 'Profile' },
   ];
 
@@ -68,7 +72,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       }}
     >
       {/* Logo */}
-      <div className="flex items-center justify-between px-4 h-16 border-b border-white/5">
+      <div className="flex items-center justify-between h-16 border-b border-white/5" style={{ padding: '10px' }}>
         {!collapsed && (
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">

@@ -32,6 +32,8 @@ app.use('/api/laboratories', require('./routes/laboratories'));
 app.use('/api/timetable', require('./routes/timetable'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/attendance', require('./routes/attendance'));
+app.use('/api/reports', require('./routes/reports'));
 
 // Health check
 app.get('/api/health', (req, res) => {

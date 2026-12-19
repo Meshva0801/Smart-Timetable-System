@@ -1,12 +1,14 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getFaculties, getSubjects } from '../../services/api';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
-import { HiOutlineBookOpen, HiSearch } from 'react-icons/hi';
+import { HiOutlineBookOpen, HiSearch, HiOutlineClipboardCheck } from 'react-icons/hi';
 
 const FacultySubjects = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [subjects, setSubjects] = useState([]);
   const [facultyProfile, setFacultyProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -114,6 +116,16 @@ const FacultySubjects = () => {
                       {subject.type === 'lab' ? `${subject.labHours || 2} Hrs (Lab)` : `${subject.lectureHours || 3} Hrs (Lecture)`}
                     </span>
                   </div>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-dark-800/50">
+                  <button
+                    onClick={() => navigate('/faculty/attendance')}
+                    className="w-full btn-secondary text-xs flex items-center justify-center gap-1.5 hover:border-primary-500/40 hover:text-primary-400"
+                  >
+                    <HiOutlineClipboardCheck className="w-4 h-4 text-emerald-400" />
+                    Take Attendance
+                  </button>
                 </div>
               </div>
             </motion.div>

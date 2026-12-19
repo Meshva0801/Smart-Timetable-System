@@ -18,9 +18,10 @@ const Navbar = () => {
       <div className="flex items-center gap-3 flex-1 max-w-md">
         <div className="relative flex-1">
           <HiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-500" />
+
           <input
             type="text"
-            placeholder="Search..."
+            placeholder="    Search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="form-input pl-10 py-2 text-sm bg-dark-900/50"

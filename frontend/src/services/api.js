@@ -96,9 +96,11 @@ export const generateTimetable = (data) => API.post('/timetable/generate', data)
 export const getTimetables = (params) => API.get('/timetable', { params });
 export const getTimetable = (id) => API.get(`/timetable/${id}`);
 export const updateTimetable = (id, data) => API.put(`/timetable/${id}`, data);
+export const updateTimetableSlot = (id, data) => API.put(`/timetable/${id}/slot`, data);
 export const deleteTimetable = (id) => API.delete(`/timetable/${id}`);
 export const publishTimetable = (id) => API.post(`/timetable/publish/${id}`);
 export const getFacultyTimetable = (id) => API.get(`/timetable/faculty/${id}`);
+export const getStudentTimetable = (params) => API.get('/timetable/student', { params });
 
 // Users
 export const getUsers = (params) => API.get('/users', { params });
@@ -106,11 +108,23 @@ export const getUser = (id) => API.get(`/users/${id}`);
 export const updateUser = (id, data) => API.put(`/users/${id}`, data);
 export const deleteUser = (id) => API.delete(`/users/${id}`);
 export const bulkCreateUsers = (data) => API.post('/users/bulk', data);
+export const adminChangeUserPassword = (id, data) => API.put(`/users/${id}/change-password`, data);
 
 // Notifications
 export const getNotifications = (params) => API.get('/notifications', { params });
 export const markNotificationRead = (id) => API.put(`/notifications/${id}/read`);
 export const markAllNotificationsRead = () => API.put('/notifications/read-all');
-export const deleteNotification = (id) => API.delete(`/notifications/${id}`);
+// Attendance
+export const getStudentsForAttendance = (params) => API.get('/attendance/students', { params });
+export const saveAttendance = (data) => API.post('/attendance', data);
+export const getAttendanceRecords = (params) => API.get('/attendance', { params });
+export const getAttendanceRecord = (id) => API.get(`/attendance/${id}`);
+export const deleteAttendanceRecord = (id) => API.delete(`/attendance/${id}`);
+export const getAttendanceSummary = (params) => API.get('/attendance/summary', { params });
+export const getMyAttendance = () => API.get('/attendance/my-attendance');
+
+// Reports
+export const getReportPreview = (params) => API.get('/reports/preview', { params });
+export const exportReport = (params) => API.get('/reports/export', { params, responseType: 'blob' });
 
 export default API;

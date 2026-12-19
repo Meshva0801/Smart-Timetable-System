@@ -6,9 +6,11 @@ const {
   getTimetables,
   getTimetable,
   updateTimetable,
+  updateTimetableSlot,
   deleteTimetable,
   publishTimetable,
-  getFacultyTimetable
+  getFacultyTimetable,
+  getStudentTimetable
 } = require('../controllers/timetableController');
 
 router.route('/')
@@ -17,6 +19,9 @@ router.route('/')
 router.post('/generate', protect, authorize('admin'), generateTimetable);
 router.post('/publish/:id', protect, authorize('admin'), publishTimetable);
 router.get('/faculty/:facultyId', protect, getFacultyTimetable);
+router.get('/student', protect, getStudentTimetable);
+
+router.put('/:id/slot', protect, authorize('admin'), updateTimetableSlot);
 
 router.route('/:id')
   .get(protect, getTimetable)

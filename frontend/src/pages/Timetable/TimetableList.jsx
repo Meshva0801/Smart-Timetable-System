@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { getTimetables, generateTimetable, getSemesters, getCourses, getDepartments, deleteTimetable, publishTimetable } from '../../services/api';
-import { HiOutlinePlus, HiOutlineEye, HiOutlineTrash, HiOutlineCheck } from 'react-icons/hi';
+import { HiOutlinePlus, HiOutlineEye, HiOutlineTrash, HiOutlineCheck, HiOutlinePencilAlt } from 'react-icons/hi';
 
 const TimetableList = () => {
   const [timetables, setTimetables] = useState([]);
@@ -110,7 +110,7 @@ const TimetableList = () => {
         </button>
       </div>
 
-      <div className="glass-card overflow-hidden">
+      <div className="glass-card p-6 overflow-x-auto">
         {loading ? (
           <div className="flex justify-center p-12"><div className="spinner" /></div>
         ) : timetables.length === 0 ? (
@@ -151,8 +151,11 @@ const TimetableList = () => {
                   </td>
                   <td>
                     <div className="flex gap-2">
-                      <button onClick={() => navigate(`/admin/timetable/${tt._id}`)} className="p-2 text-primary-400 hover:bg-primary-500/10 rounded" title="View/Edit">
+                      <button onClick={() => navigate(`/admin/timetable/${tt._id}`)} className="p-2 text-primary-400 hover:bg-primary-500/10 rounded" title="View Schedule">
                         <HiOutlineEye className="w-5 h-5" />
+                      </button>
+                      <button onClick={() => navigate(`/admin/timetable/${tt._id}?edit=true`)} className="p-2 text-amber-400 hover:bg-amber-500/10 rounded" title="Edit Timetable (Add/Remove Subjects)">
+                        <HiOutlinePencilAlt className="w-5 h-5" />
                       </button>
                       {tt.status === 'draft' && (
                         <button onClick={() => handlePublish(tt._id)} className="p-2 text-green-400 hover:bg-green-500/10 rounded" title="Publish">

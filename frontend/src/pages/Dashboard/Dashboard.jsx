@@ -58,7 +58,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div style={{ padding: '8px 0' }}>
+    <div className="py-2 space-y-6">
       {/* Welcome Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -88,8 +88,8 @@ const Dashboard = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.08 }}
-            className="glass-card group"
-            style={{ padding: '24px', cursor: 'pointer', transition: 'all 0.3s ease' }}
+            className="glass-card group p-6"
+            style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
             onClick={() => navigate(card.link)}
             onMouseEnter={(e) => {
               e.currentTarget.style.boxShadow = `0 8px 30px ${card.glow}`;
@@ -150,8 +150,7 @@ const Dashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="glass-card"
-          style={{ padding: '28px' }}
+          className="glass-card p-6"
         >
           <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'white', marginBottom: '24px' }}>Recent Activity</h2>
           {stats?.recentActivity?.length > 0 ? (
@@ -179,8 +178,7 @@ const Dashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="glass-card"
-          style={{ padding: '28px' }}
+          className="glass-card p-6"
         >
           <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'white', marginBottom: '24px' }}>Recent Logins</h2>
           {stats?.recentLogins?.length > 0 ? (

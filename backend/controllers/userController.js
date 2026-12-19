@@ -1,23 +1,38 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
+const ActivityLog = require('../models/ActivityLog');
 
 exports.getUsers = async (req, res) => {
   try {
-    const { role, search, isActive } = req.query;
+    const { role, search, isActive, semester, sortBy, sortOrder } = req.query;
     let query = {};
     if (role) query.role = role;
     if (isActive !== undefined) query.isActive = isActive === 'true';
+    if (semester !== undefined && semester !== '' && semester !== 'all') {
+      if (semester === 'none') {
+        query.semester = { $in: [null, undefined] };
+      } else {
+        query.semester = Number(semester);
+      }
+    }
     if (search) {
       query.$or = [
         { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
+        { email: { $regex: search, $options: 'i' } },
+        { enrollmentNo: { $regex: search, $options: 'i' } },
+        { rollNo: { $regex: search, $options: 'i' } }
       ];
+    }
+
+    let sort = { createdAt: -1 };
+    if (sortBy === 'enrollmentNo') {
+      sort = { enrollmentNo: sortOrder === 'desc' ? -1 : 1 };
     }
 
     const users = await User.find(query)
       .populate('department', 'name code')
       .populate('course', 'name code')
-      .sort({ createdAt: -1 });
+      .sort(sort);
 
     res.json({ success: true, count: users.length, data: users });
   } catch (error) {
@@ -101,5 +116,48 @@ exports.bulkCreateUsers = async (req, res) => {
       });
     }
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Admin changes password for any user (no current password required)
+// @route   PUT /api/users/:id/change-password
+// @access  Private/Admin
+exports.adminChangePassword = async (req, res) => {
+  try {
+    const { newPassword, mustChangePassword } = req.body;
+
+    if (!newPassword || newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password is required and must be at least 6 characters'
+      });
+    }
+
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    // Set new password (the pre-save hook in User model will hash it)
+    user.password = newPassword;
+    user.mustChangePassword = mustChangePassword !== false; // default true
+    await user.save();
+
+    // Log the admin action
+    await ActivityLog.create({
+      user: req.user._id,
+      action: 'Admin Password Change',
+      module: 'Users',
+      details: `Admin changed password for user: ${user.name} (${user.email})`,
+      ipAddress: req.ip || req.connection?.remoteAddress
+    }).catch(() => {});
+
+    res.json({
+      success: true,
+      message: `Password changed successfully for ${user.name}`
+    });
+  } catch (error) {
+    console.error('Admin change password error:', error);
+    res.status(500).json({ success: false, message: error.message || 'Failed to change password' });
   }
 };

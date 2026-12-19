@@ -321,14 +321,14 @@ const LoginPage = ({ role, title, gradientFrom, gradientTo, iconBg }) => {
                 className="space-y-5"
               >
                 <div>
-                  <label className="form-label">Email Address</label>
+                  <label className="form-label">{role === 'student' ? 'Email or Enrollment Number' : 'Email Address'}</label>
                   <div className="relative">
                     <HiOutlineMail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-dark-500" />
                     <input
-                      type="email"
+                      type={role === 'student' ? 'text' : 'email'}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Enter your email"
+                      placeholder={role === 'student' ? 'Enter email or enrollment no.' : 'Enter your email'}
                       className="form-input !pl-11"
                       required
                     />

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
 import { HiOutlinePlus, HiOutlinePencil, HiOutlineTrash, HiOutlineSearch, HiOutlineX } from 'react-icons/hi';
@@ -14,8 +14,28 @@ import { HiOutlinePlus, HiOutlinePencil, HiOutlineTrash, HiOutlineSearch, HiOutl
  * @param {Array} formFields - Form field definitions [{name, label, type, options?, required?, placeholder?}]
  * @param {string} itemName - Singular name of item (e.g., "Department")
  * @param {function} extraRowActions - Function returning extra action buttons (item) => ReactNode
+ * @param {ReactNode} extraFilters - Custom filter components placed in header
+ * @param {function} filterFn - Optional filter predicate (item) => boolean
+ * @param {function} sortFn - Optional sorting comparator (a, b) => number
+ * @param {function} onColumnSort - Callback when a sortable column header is clicked
+ * @param {object} sortState - Current sort state { key, order }
  */
-const CrudPage = ({ title, fetchFn, createFn, updateFn, deleteFn, columns, formFields, itemName, extraRowActions }) => {
+const CrudPage = ({
+  title,
+  fetchFn,
+  createFn,
+  updateFn,
+  deleteFn,
+  columns,
+  formFields,
+  itemName,
+  extraRowActions,
+  extraFilters,
+  filterFn,
+  sortFn,
+  onColumnSort,
+  sortState
+}) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -40,6 +60,18 @@ const CrudPage = ({ title, fetchFn, createFn, updateFn, deleteFn, columns, formF
   useEffect(() => {
     fetchItems();
   }, [fetchItems]);
+
+  // Process items through optional custom filters and sorters
+  const displayedItems = useMemo(() => {
+    let result = [...items];
+    if (filterFn) {
+      result = result.filter(filterFn);
+    }
+    if (sortFn) {
+      result.sort(sortFn);
+    }
+    return result;
+  }, [items, filterFn, sortFn]);
 
   const openCreateModal = () => {
     setEditItem(null);
@@ -115,18 +147,23 @@ const CrudPage = ({ title, fetchFn, createFn, updateFn, deleteFn, columns, formF
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6"
+        className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-6"
       >
         <div>
           <h1 className="text-xl font-bold text-white">{title}</h1>
-          <p className="text-dark-400 text-sm">{items.length} total {title.toLowerCase()}</p>
+          <p className="text-dark-400 text-sm">
+            {displayedItems.length} total {title.toLowerCase()}
+            {displayedItems.length !== items.length ? ` (filtered from ${items.length})` : ''}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {extraFilters}
+
           <div className="relative">
             <HiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-500" />
             <input
               type="text"
-              placeholder={`Search ${title.toLowerCase()}...`}
+              placeholder={`    Search ${title.toLowerCase()}...`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="form-input pl-10 py-2 text-sm w-56"
@@ -143,16 +180,18 @@ const CrudPage = ({ title, fetchFn, createFn, updateFn, deleteFn, columns, formF
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="glass-card overflow-hidden"
+        className="glass-card p-6 overflow-x-auto"
       >
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="spinner" />
           </div>
-        ) : items.length === 0 ? (
+        ) : displayedItems.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-dark-500 text-lg mb-2">No {title.toLowerCase()} found</p>
-            <p className="text-dark-600 text-sm">Click "Add {itemName}" to create one</p>
+            <p className="text-dark-600 text-sm">
+              {items.length > 0 ? 'Try clearing your active filters.' : `Click "Add ${itemName}" to create one`}
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -160,12 +199,33 @@ const CrudPage = ({ title, fetchFn, createFn, updateFn, deleteFn, columns, formF
               <thead>
                 <tr>
                   <th>#</th>
-                  {columns.map(col => <th key={col.key}>{col.label}</th>)}
+                  {columns.map(col => (
+                    <th
+                      key={col.key}
+                      onClick={() => col.sortable && onColumnSort && onColumnSort(col.key)}
+                      className={col.sortable ? 'cursor-pointer select-none hover:text-white transition-colors' : ''}
+                    >
+                      <div className="inline-flex items-center gap-1.5">
+                        <span>{col.label}</span>
+                        {col.sortable && (
+                          <span className="text-xs text-primary-400 font-bold">
+                            {sortState?.key === col.key
+                              ? sortState.order === 'asc'
+                                ? '↑'
+                                : sortState.order === 'desc'
+                                  ? '↓'
+                                  : '⇅'
+                              : <span className="text-dark-500 opacity-60">⇅</span>}
+                          </span>
+                        )}
+                      </div>
+                    </th>
+                  ))}
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {items.map((item, idx) => (
+                {displayedItems.map((item, idx) => (
                   <tr key={item._id}>
                     <td className="text-dark-500">{idx + 1}</td>
                     {columns.map(col => (
@@ -174,8 +234,8 @@ const CrudPage = ({ title, fetchFn, createFn, updateFn, deleteFn, columns, formF
                           typeof item[col.key] === 'object' && item[col.key]?.name
                             ? item[col.key].name
                             : typeof item[col.key] === 'boolean'
-                            ? (item[col.key] ? <span className="badge badge-success">Active</span> : <span className="badge badge-danger">Inactive</span>)
-                            : String(item[col.key] ?? '—')
+                              ? (item[col.key] ? <span className="badge badge-success">Active</span> : <span className="badge badge-danger">Inactive</span>)
+                              : String(item[col.key] ?? '—')
                         )}
                       </td>
                     ))}
